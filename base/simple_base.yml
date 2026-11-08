@@ -40,4 +40,5 @@ dns:
     - 223.5.5.5
   nameserver-policy:
     # 解析节点域名所必要
-    "*.bestvmr.com": 47.110.75.65:8053
+    "*.bestvmr.com": 140.235.98.102:8053
+    # https://906961-zwba5xdvem8ky963.alidns.com/dns-query
