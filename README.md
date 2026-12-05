@@ -119,6 +119,7 @@ Merlin Clash 带有自动触发更新订阅的功能，但快速迭代期间除�
 感谢这些仓库贡献者提供的代码和思路，也推荐使用者了解这些仓库提供的规则以供未来扩展。
 
 - [ACL4SSR/ACL4SSR](https://github.com/ACL4SSR/ACL4SSR) 提供大量规则
+- [lateautumn2/ruleset_geodata](https://github.com/lateautumn2/ruleset_geodata) 提供测速服务规则
 - [blackmatrix7/ios_rule_script](https://github.com/blackmatrix7/ios_rule_script) 及时地更新最新规则
 - [tindy2013/subconverter](https://github.com/tindy2013/subconverter) 提供转换能力
 - [撸猫云魔法 MerlinClash](https://t.me/s/merlinclashcat) 路由器上好用的 Clash 应用
