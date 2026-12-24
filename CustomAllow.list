@@ -5,6 +5,8 @@ DOMAIN,docker.gh-proxy.com
 DOMAIN,docker.gh-proxy.org
 DOMAIN,docker.xuanyuan.me
 DOMAIN-SUFFIX,m.ixdev.cn
+# 解析到美国 IP，GEOIP,CN 兜不住
+DOMAIN,hf-mirror.com
 
 # 下载加速器
 DOMAIN-SUFFIX,wget.la
@@ -25,7 +27,7 @@ DOMAIN-SUFFIX,crates.io
 # ghcr.io 重定向的结果
 DOMAIN,pkg-containers.githubusercontent.com
 
-# hf-mirror.co 跳转的结果
+# hf-mirror.com 跳转的结果
 DOMAIN,cas-bridge.xethub.hf.co
 
 # 测速或许没必要走代理，还有一些可以直连的
