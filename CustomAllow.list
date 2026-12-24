@@ -29,6 +29,7 @@ DOMAIN,pkg-containers.githubusercontent.com
 
 # hf-mirror.com 跳转的结果
 DOMAIN,cas-bridge.xethub.hf.co
+DOMAIN,us.aws.cdn.hf.co
 
 # 测速或许没必要走代理，还有一些可以直连的
 DOMAIN,speed.cloudflare.com
