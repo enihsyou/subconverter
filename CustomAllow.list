@@ -25,6 +25,9 @@ DOMAIN-SUFFIX,crates.io
 # ghcr.io 重定向的结果
 DOMAIN,pkg-containers.githubusercontent.com
 
+# hf-mirror.co 跳转的结果
+DOMAIN,cas-bridge.xethub.hf.co
+
 # 测速或许没必要走代理，还有一些可以直连的
 DOMAIN,speed.cloudflare.com
 DOMAIN,radar.cloudflare.com
