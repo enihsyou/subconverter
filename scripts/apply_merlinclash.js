@@ -18,6 +18,14 @@ function dbg(...args) {
   if (DEBUG) console.error('[REQ]', redactLog(require('util').format(...args)));
 }
 
+const DEFAULT_REQUEST_TIMEOUT_MS = 10_000;
+const LOG_RETRY_WINDOW_MS = 30_000;
+const LOG_RETRY_BACKOFF_MS = [500, 1000, 1500, 2000, 3000];
+
+function isRetryableLogError(err) {
+  return err.status == null || err.status >= 500;
+}
+
 class MerlinClash {
   constructor({ host, user, pass }) {
     const url = new URL(host);
@@ -33,7 +41,7 @@ class MerlinClash {
   // node fetch 把 header 改成小写，ASUS 接口需要 Title-Case
   // https://github.com/node-fetch/node-fetch/issues/764#issuecomment-2734445824
   // 改用低层 http/https 请求，规避这个问题
-  #rawRequest(method, path, { headers = {}, body = null } = {}) {
+  #rawRequest(method, path, { headers = {}, body = null, timeout = DEFAULT_REQUEST_TIMEOUT_MS } = {}) {
     const finalHeaders = { ...headers };
     if (body != null) {
       finalHeaders['Content-Length'] = Buffer.byteLength(body);
@@ -58,6 +66,9 @@ class MerlinClash {
             text: () => Promise.resolve(chunks),
           });
         });
+      });
+      req.setTimeout(timeout, () => {
+        req.destroy(new Error(`请求超时 (${timeout}ms)`));
       });
       req.on('error', reject);
       if (body != null) req.write(body);
@@ -140,31 +151,45 @@ class MerlinClash {
     return text;
   }
 
-  async getLog() {
+  async getLog({ retryWindowMs = LOG_RETRY_WINDOW_MS, requestTimeoutMs = DEFAULT_REQUEST_TIMEOUT_MS, backoffMs = LOG_RETRY_BACKOFF_MS } = {}) {
     if (!this.token) throw new Error('尚未登录');
     // 该接口每次都返回完整日志文件；查询参数 `_` 不影响响应。
-    // clash_subscribe.sh 在写入日志时可能让服务器中途关闭连接，加重试兜底
-    const delays = [0, 200, 400, 800];
+    // clash_subscribe.sh 重启插件/dnsmasq/iptables 时，Tunnel 或路由器会短暂返回 5xx 或断连，
+    // 在时间窗口内对瞬态错误做退避重试，4xx 等非瞬态错误直接抛出。
+    const deadline = Date.now() + retryWindowMs;
+    let attempt = 0;
     let lastErr;
-    for (const delay of delays) {
-      if (delay) await new Promise(r => setTimeout(r, delay));
+
+    for (;;) {
       try {
         const res = await this.#rawRequest('GET', '/_temp/merlinclash_log.txt', {
           headers: {
             'Referer': `${this.host}/Module_merlinclash.asp`,
             'Cookie': `asus_token=${this.token}`,
           },
+          timeout: requestTimeoutMs,
         });
         if (res.status !== 200) {
-          throw new Error(`HTTP ${res.status}: ${await res.text()}`);
+          const err = new Error(`HTTP ${res.status}: ${await res.text()}`);
+          err.status = res.status;
+          throw err;
         }
         return await res.text();
       } catch (err) {
         lastErr = err;
-        dbg(`getLog 重试 (${delay}ms) — ${err.message}`);
+        const remaining = deadline - Date.now();
+        if (!isRetryableLogError(err) || remaining <= 0) {
+          break;
+        }
+        const delay = Math.min(backoffMs[Math.min(attempt, backoffMs.length - 1)], remaining);
+        attempt += 1;
+        dbg(`getLog 第 ${attempt} 次重试 (${delay}ms 后) — ${err.message}`);
+        await sleep(delay);
       }
     }
-    throw new Error(`读取日志失败（已重试 ${delays.length - 1} 次）: ${lastErr.message}`);
+
+    const suffix = attempt > 0 ? `（已重试 ${attempt} 次）` : '';
+    throw new Error(`读取日志失败${suffix}: ${lastErr.message}`);
   }
 }
 
@@ -245,4 +270,4 @@ if (require.main === module) {
   main();
 }
 
-module.exports = { findNewLog, waitForCompletion };
+module.exports = { MerlinClash, findNewLog, isRetryableLogError, waitForCompletion };
