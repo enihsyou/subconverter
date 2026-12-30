@@ -4,6 +4,5 @@
 # 容易触发 429 错误
 DOMAIN-SUFFIX,imgur.com
 
-# Anthropic
-DOMAIN-KEYWORD,claude
+# Anthropic (主列表已由 MetaCubeX anthropic.list 引入)
 DOMAIN-SUFFIX,anthropic.com

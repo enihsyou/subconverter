@@ -9,7 +9,7 @@ DOMAIN,aistudio.google.com
 DOMAIN,gemini.google.com
 DOMAIN,generativelanguage.googleapis.com
 # Google AI mode 不支持 HK
-DOMAIN-KEYWORD,google
+DOMAIN-SUFFIX,google.com
 
 # HK IP is blocked
 DOMAIN,api.groq.com

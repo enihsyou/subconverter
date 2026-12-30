@@ -13,6 +13,9 @@ logging.basicConfig(
 )
 
 
+FILTERED_RULE_TYPES = frozenset({'DOMAIN-KEYWORD'})
+
+
 def deduplicate_rules(file_path, in_place=False, verbose=False):
     file_path = Path(file_path)
     # 读取 YAML 文件
@@ -35,6 +38,7 @@ def deduplicate_rules(file_path, in_place=False, verbose=False):
     seen_keys = {}
     deduplicated_rules = []
     duplicates = []
+    filtered_by_type = []
 
     if not verbose:
         logging.info("In non-verbose mode, only duplicate rules with different groups will be shown")
@@ -42,6 +46,13 @@ def deduplicate_rules(file_path, in_place=False, verbose=False):
     for rule in original_rules:
         # 获取前两个元素作为唯一键
         parts = rule.split(',', 2)  # 最多分割2次，保证只获取前两个元素
+        rule_type = parts[0].strip().upper()
+        if rule_type in FILTERED_RULE_TYPES:
+            filtered_by_type.append(rule)
+            if verbose:
+                logging.info(f"Filtered out {rule_type} rule: {rule}")
+            continue
+
         if len(parts) >= 2:
             key = f"{parts[0]},{parts[1]}"
 
@@ -69,10 +80,14 @@ def deduplicate_rules(file_path, in_place=False, verbose=False):
     filtered_count = len(original_rules) - len(deduplicated_rules)
     logging.info(f"Total rules: {len(original_rules)}")
     logging.info(f"Rules after deduplication: {len(deduplicated_rules)}")
-    logging.info(f"Filtered rules: {filtered_count}")
+    logging.info(f"Filtered duplicate rules: {len(duplicates)}")
+    logging.info(
+        f"Filtered rules by type ({', '.join(sorted(FILTERED_RULE_TYPES))}): {len(filtered_by_type)}"
+    )
+    logging.info(f"Total filtered rules: {filtered_count}")
 
     if filtered_count == 0:
-        logging.info("No duplicates found!")
+        logging.info("No rules were filtered or deduplicated!")
         return None
 
     # 更新配置并保存
