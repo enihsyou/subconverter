@@ -19,8 +19,18 @@ function dbg(...args) {
 }
 
 const DEFAULT_REQUEST_TIMEOUT_MS = 10_000;
+// Node.js 20+ Happy Eyeballs 默认单地址尝试超时只有 250ms，GitHub Actions 跨洋连双栈域名易误触发 AggregateError
+const AUTO_SELECT_FAMILY_ATTEMPT_TIMEOUT_MS = 5_000;
 const LOG_RETRY_WINDOW_MS = 30_000;
 const LOG_RETRY_BACKOFF_MS = [500, 1000, 1500, 2000, 3000];
+
+function formatError(err) {
+  if (err && Array.isArray(err.errors) && err.errors.length > 0) {
+    const details = err.errors.map(e => formatError(e)).filter(Boolean);
+    if (details.length > 0) return details.join('; ');
+  }
+  return err?.message || err?.code || String(err);
+}
 
 function isRetryableLogError(err) {
   return err.status == null || err.status >= 500;
@@ -54,6 +64,8 @@ class MerlinClash {
         path,
         method,
         headers: finalHeaders,
+        autoSelectFamily: true,
+        autoSelectFamilyAttemptTimeout: AUTO_SELECT_FAMILY_ATTEMPT_TIMEOUT_MS,
       }, res => {
         let chunks = '';
         res.setEncoding('utf8');
@@ -183,13 +195,13 @@ class MerlinClash {
         }
         const delay = Math.min(backoffMs[Math.min(attempt, backoffMs.length - 1)], remaining);
         attempt += 1;
-        dbg(`getLog 第 ${attempt} 次重试 (${delay}ms 后) — ${err.message}`);
+        dbg(`getLog 第 ${attempt} 次重试 (${delay}ms 后) — ${formatError(err)}`);
         await sleep(delay);
       }
     }
 
     const suffix = attempt > 0 ? `（已重试 ${attempt} 次）` : '';
-    throw new Error(`读取日志失败${suffix}: ${lastErr.message}`);
+    throw new Error(`读取日志失败${suffix}: ${formatError(lastErr)}`);
   }
 }
 
@@ -261,7 +273,7 @@ async function main() {
     await waitForCompletion(client, initialLog);
     console.log('更新完成');
   } catch (error) {
-    console.error('发生错误:', redactLog(error.message));
+    console.error('发生错误:', redactLog(formatError(error)));
     process.exit(1);
   }
 }
@@ -270,4 +282,4 @@ if (require.main === module) {
   main();
 }
 
-module.exports = { MerlinClash, findNewLog, isRetryableLogError, waitForCompletion };
+module.exports = { MerlinClash, findNewLog, formatError, isRetryableLogError, waitForCompletion };
