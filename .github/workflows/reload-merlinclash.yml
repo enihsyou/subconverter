@@ -22,7 +22,7 @@ jobs:
 
       - name: Reload MerlinClash
         env:
-          ASUS_HOST: ${{ vars.ASUS_HOST }}
+          ASUS_HOST: ${{ secrets.ASUS_HOST }}
           ASUS_PROFILE: ${{ vars.ASUS_PROFILE }}
           ASUS_USER: ${{ secrets.ASUS_USER }}
           ASUS_PASS: ${{ secrets.ASUS_PASS }}
