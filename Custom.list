@@ -38,3 +38,7 @@ DOMAIN,cdn.jsdelivr.net
 DOMAIN-SUFFIX,dmhy.org
 
 DOMAIN-SUFFIX,artificialanalysis.ai
+
+# OneDrive 网页端及微软个人账号登录直连被干扰（文件同步仍走直连）
+DOMAIN-SUFFIX,onedrive.live.com
+DOMAIN-SUFFIX,login.live.com
