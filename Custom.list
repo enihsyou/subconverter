@@ -42,3 +42,6 @@ DOMAIN-SUFFIX,artificialanalysis.ai
 # OneDrive 网页端及微软个人账号登录直连被干扰（文件同步仍走直连）
 DOMAIN-SUFFIX,onedrive.live.com
 DOMAIN-SUFFIX,login.live.com
+
+# Exa 主站、Dashboard 和 Websets 直连慢或 TLS 握手失败
+DOMAIN-SUFFIX,exa.ai
