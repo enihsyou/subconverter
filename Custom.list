@@ -45,3 +45,6 @@ DOMAIN-SUFFIX,login.live.com
 
 # Exa 主站、Dashboard 和 Websets 直连慢或 TLS 握手失败
 DOMAIN-SUFFIX,exa.ai
+
+# Linux.do 社区
+DOMAIN-SUFFIX,linux.do
